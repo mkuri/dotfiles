@@ -262,8 +262,8 @@ docs/
 - For publicly readable documentation, default to GitHub Pages, building the
   static site with GitHub Actions and publishing the generated output.
 - For other documentation requiring restricted online access, default to
-  Cloudflare Pages with Cloudflare Access authentication. Protect all reachable production
-  and preview URLs, including the `pages.dev` hostname and any custom domains;
+  Cloudflare Pages with Cloudflare Access authentication. Protect all
+  reachable production and preview URLs, including the `pages.dev` hostname and any custom domains;
   verify access restrictions before publishing private content.
 - Treat source-repository visibility and site access control separately. A
   private repository does not make its generated site private, and Cloudflare
