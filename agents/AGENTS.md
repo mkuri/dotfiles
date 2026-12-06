@@ -252,6 +252,8 @@ docs/
 
 - For solo private documentation, use local previews until remote access or
   sharing is needed.
+- Serve personal products' documentation sites through the home-infra
+  pipeline (`mkuri/home-infra`, `docs/designs/host/docs-sites.md`).
 - For publicly readable documentation, default to GitHub Pages, building the
   static site with GitHub Actions and publishing the generated output.
 - For documentation requiring restricted online access, default to Cloudflare
@@ -597,6 +599,8 @@ environments are optional.
     (endpoint override + path-style), not the minio-go client.
 - Auth: Firebase Authentication; verify the client-issued JWT in the backend, and
   authorize in the application layer.
+- Cloudflare: make changes yourself with the `cf` CLI (`--dry-run` first),
+  not the dashboard.
 - Payments: Apple/Google IAP for in-app digital content, Stripe for web
   contracts, RevenueCat for entitlements.
 - Secrets
