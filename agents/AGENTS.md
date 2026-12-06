@@ -252,20 +252,14 @@ docs/
 
 - For solo private documentation, use local previews until remote access or
   sharing is needed.
-- Serve the documentation site of every personal product the same way: the
-  product's GitHub Actions builds the site and uploads it as the artifact
-  `site`, and the home server pulls the newest one hourly and serves it with
-  Caddy on the tailnet as `docs.<product>.home.mkuri.dev`. The pipeline, and
-  what the product repository must provide, are in `mkuri/home-infra`
-  (`docs/designs/host/docs-sites.md`). Do not pick a different host per
-  product; change that design first.
+- Serve personal products' documentation sites through the home-infra
+  pipeline (`mkuri/home-infra`, `docs/designs/host/docs-sites.md`).
 - For publicly readable documentation, default to GitHub Pages, building the
   static site with GitHub Actions and publishing the generated output.
-- For other documentation requiring restricted online access, default to
-  Cloudflare Pages with Cloudflare Access authentication. Protect all
-  reachable production and preview URLs, including the `pages.dev` hostname
-  and any custom domains; verify access restrictions before publishing
-  private content.
+- For documentation requiring restricted online access, default to Cloudflare
+  Pages with Cloudflare Access authentication. Protect all reachable production
+  and preview URLs, including the `pages.dev` hostname and any custom domains;
+  verify access restrictions before publishing private content.
 - Treat source-repository visibility and site access control separately. A
   private repository does not make its generated site private, and Cloudflare
   Pages alone is not an access-control policy.
@@ -605,13 +599,8 @@ environments are optional.
     (endpoint override + path-style), not the minio-go client.
 - Auth: Firebase Authentication; verify the client-issued JWT in the backend, and
   authorize in the application layer.
-- Cloudflare: make configuration changes (DNS records, Workers, Pages, Access,
-  and the rest) yourself with the official `cf` CLI, not the dashboard and not
-  hand-written API calls. Find the command with `cf cli search`, keeping the
-  query anonymous; run it with `--dry-run` first; select the account with
-  `CLOUDFLARE_ACCOUNT_ID` when the login has several. Follow the existing
-  records' conventions (proxy status, TTL, a comment naming the design
-  document), and verify the result (for DNS, that the name resolves).
+- Cloudflare: make changes yourself with the `cf` CLI (`--dry-run` first),
+  not the dashboard.
 - Payments: Apple/Google IAP for in-app digital content, Stripe for web
   contracts, RevenueCat for entitlements.
 - Secrets
