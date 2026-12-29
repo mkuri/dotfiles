@@ -40,10 +40,14 @@ on GitHub must be in English. This
 includes commit messages, pull requests, issues, review feedback, source code
 comments, docstrings, Markdown documents, test names, fixtures, and log strings.
 
-SDD requirement specifications (`specs/<feature>/spec.md`) may be Japanese;
-prefer Japanese when discussing requirements with a Japanese-speaking owner.
-Keep requirement IDs and technical identifiers in English. The existing
-English rule still applies to other documentation, plans, tasks, Issues and PRs.
+Discuss SDD requirements, owner approvals, and review findings with a
+Japanese-speaking owner in Japanese. Write public OSS requirement specifications
+(`specs/<feature>/spec.md`) in English for external readers and contributors.
+For private products, choose English or Japanese for the intended readers and
+maintainers, respecting the language of existing designs. Keep one authoritative
+specification, ensure any translation preserves its meaning, and obtain owner
+approval of the specification. Keep requirement IDs and technical identifiers
+in English. All other GitHub and repository language rules still apply.
 
 Other natural languages belong in localization sources where the language
 is the data, such as Flutter slang `*_ja.g.dart` files, JSON i18n bundles, and
