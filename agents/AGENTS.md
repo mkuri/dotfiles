@@ -42,12 +42,14 @@ comments, docstrings, Markdown documents, test names, fixtures, and log strings.
 
 Discuss SDD requirements, owner approvals, and review findings with a
 Japanese-speaking owner in Japanese. Write public OSS requirement specifications
-(`specs/<feature>/spec.md`) in English for external readers and contributors.
+(`spec.md` files) in English for external readers and contributors.
 For private products, choose English or Japanese for the intended readers and
 maintainers, respecting the language of existing designs. Keep one authoritative
 specification, ensure any translation preserves its meaning, and obtain owner
-approval of the specification. Keep requirement IDs and technical identifiers
-in English. All other GitHub and repository language rules still apply.
+approval of the specification. Keep any requirement IDs and technical
+identifiers in English. Test names that repeat OpenSpec titles use the
+specification's language. All other GitHub and repository language rules still
+apply.
 
 Other natural languages belong in localization sources where the language
 is the data, such as Flutter slang `*_ja.g.dart` files, JSON i18n bundles, and
@@ -322,10 +324,12 @@ docs/
 
 - Do not commit temporary working plans (including `*-plan.md`); remove them
   during the development-branch finishing workflow.
-- Preserve accepted SDD `specs/<feature>/` artifacts (`spec.md`, `plan.md`,
-  `tasks.md` and verification records/links) in git. Link durable design
-  decisions to living `docs/designs/` documents; avoid duplicate content.
-  Do not commit secrets, sensitive data or large raw evidence logs.
+- Preserve accepted SDD artifacts in git, with verification records/links:
+  `specs/<feature>/` (`spec.md`, `plan.md`, `tasks.md`) for Spec Kit, or
+  `openspec/specs/` and `openspec/changes/` (including archived changes) for
+  OpenSpec. Link durable design decisions to living `docs/designs/` documents;
+  avoid duplicate content. Do not commit secrets, sensitive data or large raw
+  evidence logs.
 
 ### GitHub Work Tracking
 
@@ -471,28 +475,39 @@ implementation work exists.
 
 ## Spec-Driven Development
 
-Use pinned, standard Spec Kit as the default for new business-product
-development and agreed adoption in existing products. Do not silently retrofit
-non-SDD repositories or replace working stacks; extend only demonstrated gaps.
+Use pinned, standard Spec Kit or OpenSpec for new business-product development
+and agreed adoption in existing products. Follow the product's instructions on
+which to use; if they do not say, ask the owner before writing the
+specification. Use one tool per change and do not switch midway. Do not
+silently retrofit non-SDD repositories or replace working stacks; extend only
+demonstrated gaps.
 
-Use stable requirement IDs at every level. Preserve IDs across revisions and
-track affected implementation and tests. Choose the level by consequence:
-Light for low-risk changes (concise spec and checks); Standard for maintained
-features (design, failure paths, tests, traceability); Assurance for serious
-harm, security/privacy or irreversible loss risks (risk analysis, stronger
-verification, property-based/formal methods where justified). Confirm uncertain
-scope or risk with the owner.
+At every level, track affected implementation and tests by requirement:
+
+- Spec Kit: use stable requirement IDs and preserve them across revisions.
+- OpenSpec: do not add IDs. Use the requirement title as the test group name
+  and the scenario title as the test name.
+
+Choose the level by consequence: Light for low-risk changes (concise spec and
+checks); Standard for maintained features (design, failure paths, tests,
+traceability); Assurance for serious harm, security/privacy or irreversible loss
+risks (risk analysis, stronger verification, property-based/formal methods where
+justified). Confirm uncertain scope or risk with the owner.
 
 1. Coordinator clarifies requirements, acceptance criteria, scope and unresolved
    decisions; stop for owner specification approval.
 2. Create a plan linking requirements, design and verification; stop for owner
-   plan approval, then derive tasks.
+   plan approval. Spec Kit derives tasks after this approval; OpenSpec includes
+   them in the plan (`design.md` and `tasks.md`).
 3. Implement within the approved scope; material spec/plan changes return to
    their approval gate. Check actual artifacts, required content and results;
    exit code or artifact existence alone is not completion.
-4. Run independent verification (see Code Review), then present traceability,
-   outcomes and unresolved concerns for owner acceptance. Merge and release
-   remain separate approvals.
+4. Run independent verification (see Code Review). With OpenSpec, archive the
+   change only after it passes, as a separate commit on the same branch; the
+   verifier then confirms that the merged requirements match the approved ones
+   and that all tests pass on the final commit.
+5. Present traceability, outcomes and unresolved concerns for owner acceptance.
+   Merge and release remain separate approvals.
 
 Before workflow start/resume, each stage write, and commit, check canonical
 repository/worktree, branch and full expected baseline or approved commit SHA
@@ -501,11 +516,12 @@ not the UI or resumed cwd to reconstruct expectations. Reject main/master,
 missing/foreign worktrees or unapproved SHA/branch mismatches; preserve work and
 stop. This guard is not technical isolation.
 
-Record requirement ID/revision, verification case/method, target commit/build,
-environment, execution time, result, evidence link and manual verifier where
-applicable. Distinguish local versus CI, pass/fail/not run/stale/mismatched.
-Never treat an earlier commit's green CI or unexecuted plan as current proof;
-model verification alone does not prove implementation.
+Record requirement ID (title for OpenSpec) and revision, verification
+case/method, target commit/build, environment, execution time, result, evidence
+link and manual verifier where applicable. Distinguish local versus CI,
+pass/fail/not run/stale/mismatched. Never treat an earlier commit's green CI or
+unexecuted plan as current proof; model verification alone does not prove
+implementation.
 
 ## Pinned Tooling
 
