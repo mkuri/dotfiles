@@ -12,8 +12,8 @@ clarifying questions — not only casual chat.
 
 ### What Stays in English
 
-This conversational rule never overrides the English-only requirement for
-content committed to git or shown on GitHub (see GitHub Conventions → Language).
+For content committed to git or shown on GitHub, follow GitHub Conventions →
+Language, including its explicit exceptions.
 Code snippets, commands, file paths, and technical identifiers stay in their
 original form even inside explanations in another language.
 
@@ -35,11 +35,23 @@ original form even inside explanations in another language.
 
 ### Language
 
-All content committed to git or visible on GitHub must be in English. This
+Except for the explicit exceptions below, content committed to git or visible
+on GitHub must be in English. This
 includes commit messages, pull requests, issues, review feedback, source code
 comments, docstrings, Markdown documents, test names, fixtures, and log strings.
 
-Other natural languages belong only in localization sources where the language
+Discuss SDD requirements, owner approvals, and review findings with a
+Japanese-speaking owner in Japanese. Write public OSS requirement specifications
+(`spec.md` files) in English for external readers and contributors.
+For private products, choose English or Japanese for the intended readers and
+maintainers, respecting the language of existing designs. Keep one authoritative
+specification, ensure any translation preserves its meaning, and obtain owner
+approval of the specification. Keep any requirement IDs and technical
+identifiers in English. Test names that repeat OpenSpec titles use the
+specification's language. All other GitHub and repository language rules still
+apply.
+
+Other natural languages belong in localization sources where the language
 is the data, such as Flutter slang `*_ja.g.dart` files, JSON i18n bundles, and
 fixtures asserting localized behavior. When referring to localized UI strings
 elsewhere, use the i18n key, such as `cancelAssignment.button`, or describe the
@@ -76,15 +88,21 @@ follow the same convention.
 Never commit directly to `main` or `master`. Before staging or committing:
 
 1. Check the current branch with `git branch --show-current`.
-2. If it is `main` or `master`, stop and create a descriptively named feature
-   branch such as `feat/add-login`, `fix/null-pointer`, or `chore/update-deps`.
+2. When intentionally starting new work from `main` or `master`, create a
+   descriptively named feature branch, preferably in a dedicated worktree.
+   If reconnecting to an unexpected checkout instead, stop; do not switch
+   branches to repair the mismatch.
 3. Derive that name from the work itself and create it without asking the user
    to confirm it. A branch name is cheap to change, so the confirmation is not
    worth the interruption. Use the exact name the user supplied when they gave
    one, and state the name you created in your next message.
-4. Stage and commit only after moving to the feature branch.
+4. Stage only intended paths and make signed commits on the feature branch.
 
 This applies to code, documentation, configuration, and rules without exception.
+Advance low-risk work within the approved scope autonomously. Obtain explicit
+owner authorization for the exact scope of non-force remote pushes, PR creation,
+merge, publication, deployment, new installs, and permission or credential
+changes. Tool allowances are not approval; never bypass protections.
 
 ### Invoking git
 
@@ -140,6 +158,12 @@ instruction explicitly in the delegation prompt; a delegated agent does not
 inherit it from this file (see Sensitive Files for the same delegation
 pattern).
 
+For SDD, use a fresh independent Claude Code session to verify the exact
+implementation commit against the approved spec and plan, without inheriting
+the implementer's conversation or modifying the implementation. This supersedes
+the `manage-github-repo` skill's default cross-tool review for SDD. Use a
+cross-tool or cloud review only if needed and separately authorized.
+
 ## Sensitive Files
 
 Never read or display the contents of:
@@ -180,11 +204,18 @@ discovery, discussion, prioritization, and progress.
 
 ### Source of Truth
 
+Owner-approved organization and product policies are authoritative for their
+scope. Keep essential portable defaults here; keep detailed business and product
+policies in their designated repositories. Specific policies cannot bypass
+approval or permission boundaries.
+
 - `docs/architecture/overview.md` describes the current architecture.
 - `docs/designs/` holds one living design document per feature; each records
   that feature's current design.
 - GitHub Issues own actionable and accepted deferred work.
-- Pull requests describe and verify the resulting implementation.
+- SDD specifications own requirements, acceptance criteria and traceability.
+- Pull requests describe the resulting implementation and link verification
+  evidence.
 - Do not maintain a Markdown backlog that duplicates GitHub Issues.
 - A repository without an issue tracker may use `docs/future-work.md` as a
   fallback, but must not maintain both systems for the same backlog.
@@ -291,10 +322,14 @@ docs/
 
 ### Implementation Plans
 
-- Do not commit `*-plan.md` working documents.
-- Use them only as working documents during implementation.
-- Remove them from the worktree during the development-branch finishing
-  workflow.
+- Do not commit temporary working plans (including `*-plan.md`); remove them
+  during the development-branch finishing workflow.
+- Preserve accepted SDD artifacts in git, with verification records/links:
+  `specs/<feature>/` (`spec.md`, `plan.md`, `tasks.md`) for Spec Kit, or
+  `openspec/specs/` and `openspec/changes/` (including archived changes) for
+  OpenSpec. Link durable design decisions to living `docs/designs/` documents;
+  avoid duplicate content. Do not commit secrets, sensitive data or large raw
+  evidence logs.
 
 ### GitHub Work Tracking
 
@@ -434,8 +469,59 @@ implementation work exists.
 - Design documents own context, decisions, alternatives, consequences, and
   durable constraints.
 - Issues own work state and planning metadata.
-- Pull requests own the implementation summary and verification evidence.
+- SDD artifacts own requirement-to-implementation-to-test traceability.
+- Pull requests own the implementation summary and evidence or evidence links.
 - Link these artifacts instead of copying their content between them.
+
+## Spec-Driven Development
+
+Use pinned, standard Spec Kit or OpenSpec for new business-product development
+and agreed adoption in existing products. Follow the product's instructions on
+which to use; if they do not say, ask the owner before writing the
+specification. Use one tool per change and do not switch midway. Do not
+silently retrofit non-SDD repositories or replace working stacks; extend only
+demonstrated gaps.
+
+At every level, track affected implementation and tests by requirement:
+
+- Spec Kit: use stable requirement IDs and preserve them across revisions.
+- OpenSpec: do not add IDs. Use the requirement title as the test group name
+  and the scenario title as the test name.
+
+Choose the level by consequence: Light for low-risk changes (concise spec and
+checks); Standard for maintained features (design, failure paths, tests,
+traceability); Assurance for serious harm, security/privacy or irreversible loss
+risks (risk analysis, stronger verification, property-based/formal methods where
+justified). Confirm uncertain scope or risk with the owner.
+
+1. Coordinator clarifies requirements, acceptance criteria, scope and unresolved
+   decisions; stop for owner specification approval.
+2. Create a plan linking requirements, design and verification; stop for owner
+   plan approval. Spec Kit derives tasks after this approval; OpenSpec includes
+   them in the plan (`design.md` and `tasks.md`).
+3. Implement within the approved scope; material spec/plan changes return to
+   their approval gate. Check actual artifacts, required content and results;
+   exit code or artifact existence alone is not completion.
+4. Run independent verification (see Code Review). With OpenSpec, archive the
+   change only after it passes, as a separate commit on the same branch; the
+   verifier then confirms that the merged requirements match the approved ones
+   and that all tests pass on the final commit.
+5. Present traceability, outcomes and unresolved concerns for owner acceptance.
+   Merge and release remain separate approvals.
+
+Before workflow start/resume, each stage write, and commit, check canonical
+repository/worktree, branch and full expected baseline or approved commit SHA
+from independently recorded expectations. On reconnect use actual Git state,
+not the UI or resumed cwd to reconstruct expectations. Reject main/master,
+missing/foreign worktrees or unapproved SHA/branch mismatches; preserve work and
+stop. This guard is not technical isolation.
+
+Record requirement ID (title for OpenSpec) and revision, verification
+case/method, target commit/build, environment, execution time, result, evidence
+link and manual verifier where applicable. Distinguish local versus CI,
+pass/fail/not run/stale/mismatched. Never treat an earlier commit's green CI or
+unexecuted plan as current proof; model verification alone does not prove
+implementation.
 
 ## Pinned Tooling
 
